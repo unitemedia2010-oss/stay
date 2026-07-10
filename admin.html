@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quản trị | Unite Staycation</title>
+  <meta name="description" content="Hub quản trị nội dung, hình ảnh, bảng giá và luồng đặt phòng của Unite Staycation." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/custom.css?v=v15" />
+  <link rel="stylesheet" href="css/ops.css?v=v15" />
+</head>
+<body data-page="admin">
+  <div class="page-progress" id="pageProgress"></div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="index.html" aria-label="Unite Staycation">
+      <span class="brand-logo"><img src="logo/logo.png" alt="Unite Staycation logo"></span>
+      <span class="brand-copy">
+        <strong>Unite Staycation</strong>
+        <small>Admin hub</small>
+      </span>
+    </a>
+
+    <nav class="top-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="cskh.html">CSKH</a>
+      <a href="index.html#roomReel">Phòng</a>
+      <a href="index.html#priceList">Bảng giá</a>
+      <a href="index.html#rules">Nội quy</a>
+      <a class="nav-cta" href="index.html">Trang chính</a>
+    </nav>
+
+    <div class="header-tools" aria-label="Công cụ nhanh">
+      <button class="tool-icon" type="button" aria-label="Liên hệ nhanh">☎</button>
+      <div class="language-switcher" id="languageSwitcher">
+        <button class="language-current" type="button" id="languageToggle" aria-expanded="false">
+          <span>●</span><strong>VIE</strong>
+        </button>
+        <div class="language-menu" id="languageMenu" aria-label="Chọn ngôn ngữ">
+          <button type="button" data-lang="ENG"><span>●</span> ENG</button>
+          <button type="button" data-lang="VIE" class="active"><span>●</span> VIE</button>
+          <button type="button" data-lang="CHN"><span>●</span> CHN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-page">
+    <section class="admin-hero">
+      <div class="reveal-up">
+        <p class="section-kicker">Admin operations</p>
+        <h1>Quản trị gọn, rõ, không làm mất chất boutique.</h1>
+        <p>
+          Trang này là hub vận hành live: dữ liệu chi nhánh, layout, phòng thật, giá, khuyến mãi, ảnh và tài khoản được cập nhật trực tiếp trên Supabase.
+        </p>
+      </div>
+
+      <aside class="admin-status reveal-up">
+        <strong>Cần chú ý</strong>
+        <ul>
+          <li>Logo hiện dùng <b>logo/logo.png</b>.</li>
+          <li>Dữ liệu vận hành chính nằm trên <b>Supabase</b>; <b>js/rooms.js</b> chỉ là dữ liệu dự phòng khi chưa kết nối.</li>
+          <li>Dashboard và CSKH đã có cấu hình Supabase public; đăng nhập email/password để dùng dữ liệu live.</li>
+          <li>Zalo, Fanpage, Instagram và Hotline đã có mặc định thật; có thể chỉnh lại trong Contact channels.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <div id="adminBookingMount" class="admin-booking-mount"></div>
+
+    <section class="admin-console reveal-up legacy-local-admin" aria-label="Quản lý phòng và tiện ích local">
+      <div class="admin-console-head">
+        <div>
+          <p class="section-kicker">Room inventory</p>
+          <h2>Quản lý số lượng, dạng phòng và tiện ích hiển thị.</h2>
+        </div>
+        <button class="btn soft small" type="button" id="adminResetOverrides">Khôi phục mặc định</button>
+      </div>
+
+      <div id="adminMetrics" class="admin-metrics" aria-label="Tổng quan dữ liệu phòng"></div>
+      <p id="adminSaveState" class="admin-save-state">Dữ liệu mặc định đang đọc từ js/rooms.js. Khi chỉnh, thay đổi sẽ lưu trong trình duyệt này.</p>
+
+      <div id="adminRoomManager" class="admin-room-manager"></div>
+    </section>
+
+    <section class="admin-console admin-contact-console reveal-up legacy-local-admin" aria-label="Quản lý kênh liên hệ local">
+      <div class="admin-console-head">
+        <div>
+          <p class="section-kicker">Contact channels</p>
+          <h2>Quản lý Zalo, Fanpage, Instagram và tin nhắn gửi kèm thông tin phòng.</h2>
+        </div>
+        <div class="admin-console-actions">
+          <button class="btn soft small" type="button" id="adminAddContactChannel">Thêm kênh</button>
+          <button class="btn soft small" type="button" id="adminResetContactChannels">Khôi phục mặc định</button>
+        </div>
+      </div>
+
+      <p id="adminContactState" class="admin-save-state">Các kênh liên hệ sẽ hiển thị tại trang chính và tự tạo nội dung nhắn theo phòng/ngày/gói/khách.</p>
+      <div id="adminContactManager" class="admin-contact-manager"></div>
+    </section>
+
+    <section class="admin-console admin-amenity-console reveal-up legacy-local-admin" aria-label="Danh mục tiện ích local">
+      <div class="admin-console-head">
+        <div>
+          <p class="section-kicker">Amenity icons</p>
+          <h2>Bộ tiện ích chuẩn đang đồng bộ ra web chính.</h2>
+        </div>
+        <a class="btn soft small" href="rooms.html">Xem trang chọn phòng</a>
+      </div>
+      <div id="adminAmenityCatalog" class="admin-amenity-catalog"></div>
+    </section>
+
+    <section class="admin-grid" aria-label="Các khu vực quản trị">
+      <article class="admin-card reveal-up">
+        <span>Dashboard</span>
+        <h2>Doanh thu & KPI</h2>
+        <p>Xem tổng doanh thu, tiền cọc, nguồn booking, hiệu suất chi nhánh, trạng thái pipeline và xuất CSV theo tuần/tháng.</p>
+        <a class="btn soft small" href="dashboard.html">Mở dashboard</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>CSKH</span>
+        <h2>Bàn xử lý booking</h2>
+        <p>Nhập booking từ web, Zalo, Fanpage, Instagram hoặc OTA; cập nhật cọc, thanh toán, hủy, copy tin nhắn xác nhận cho khách.</p>
+        <a class="btn soft small" href="cskh.html">Mở CSKH</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>Rooms</span>
+        <h2>Dữ liệu phòng</h2>
+        <p>Quản lý chi nhánh, layout và số lượng từng phòng thật trực tiếp trong bảng Live operations phía trên; mọi máy đăng nhập cùng thấy một nguồn dữ liệu.</p>
+        <a class="btn soft small" href="js/rooms.js">Mở rooms.js</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>Gallery</span>
+        <h2>Kho ảnh</h2>
+        <p>Ảnh phòng được upload từ Admin lên Supabase Storage; website public tự đọc ảnh live khi đã cấu hình Supabase.</p>
+        <a class="btn soft small" href="img/">Mở thư mục ảnh</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>Pricing</span>
+        <h2>Bảng giá</h2>
+        <p>Kiểm tra luồng khách thấy giá: filter theo địa điểm, bồn tắm, signature và giá tốt.</p>
+        <a class="btn soft small" href="index.html#priceList">Xem bảng giá</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>Booking</span>
+        <h2>Supabase + Sheet</h2>
+        <p>Đã cấu hình project Supabase, mẫu Sheet và Apps Script. Cần deploy Apps Script Web App để backup Sheet tự động.</p>
+        <a class="btn soft small" href="START_HERE_HANH.md">Xem hướng dẫn</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>Brand</span>
+        <h2>Logo</h2>
+        <p>Logo mới đã được đồng bộ vào header, hero, nội quy và hiệu ứng nền cuộn trang.</p>
+        <a class="btn soft small" href="logo/logo.png">Xem logo</a>
+      </article>
+
+      <article class="admin-card reveal-up">
+        <span>Contact</span>
+        <h2>Liên hệ</h2>
+        <p>Khi có Zalo, Facebook, Instagram hoặc hotline thật, thay các link nội bộ bằng link vận hành chính thức.</p>
+        <a class="btn soft small" href="index.html#contact">Xem contact</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <p>© Unite Staycation · Admin hub</p>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="index.html">Trang chính</a>
+        <a href="index.html#priceList">Bảng giá</a>
+        <a href="index.html#rules">Nội quy</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/supabase-config.js?v=v15"></script>
+  <script src="js/auth-guard.js?v=v15"></script>
+  <script src="js/rooms.js?v=v15"></script>
+  <script src="js/ops-data.js?v=v15"></script>
+  <script src="js/admin-live.js?v=v15"></script>
+  <script src="js/app.js?v=v15"></script>
+  <script src="js/luxury-effects.js?v=v15"></script>
+</body>
+</html>

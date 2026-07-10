@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CSKH booking | Unite Staycation</title>
+  <meta name="description" content="Giao diện chăm sóc khách hàng, cập nhật booking đa kênh và quản lý lịch giữ phòng của Unite Staycation." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/custom.css?v=v15.3" />
+  <link rel="stylesheet" href="css/ops.css?v=v15.3" />
+</head>
+<body data-page="cskh">
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="index.html" aria-label="Unite Staycation">
+      <span class="brand-logo"><img src="logo/logo.png" alt="Unite Staycation logo"></span>
+      <span class="brand-copy"><strong>Unite Staycation</strong><small>CSKH desk</small></span>
+    </a>
+    <nav class="top-nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="admin.html">Admin</a>
+      <a href="rooms.html">Chọn phòng</a>
+      <a href="index.html#contact">Liên hệ</a>
+      <a class="nav-cta" href="index.html">Trang chính</a>
+    </nav>
+  </header>
+
+  <main class="ops-page">
+    <section class="ops-hero cskh-hero-compact">
+      <div>
+        <p class="section-kicker">Customer care</p>
+        <h1>Tạo booking & lưu bill.</h1>
+        <p>Nhập đơn, tải bill cọc và bill thanh toán ngay trong cùng một luồng. Trạng thái được kiểm soát theo chứng từ thực tế.</p>
+      </div>
+      <div class="ops-actions ops-actions-primary">
+        <button class="btn soft small" type="button" id="cskhExport">Xuất CSV</button>
+        <button class="btn soft small" type="button" id="cskhReload">Tải Supabase</button>
+        <label class="btn soft small import-backup-button" for="cskhImportFile">Nhập backup Excel/CSV</label>
+        <input id="cskhImportFile" class="visually-hidden" type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+        <span class="import-state" id="backupImportState" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="cskh-workspace">
+      <form class="booking-form booking-form-redesign" id="bookingForm">
+        <header class="booking-form-header">
+          <div><span class="panel-kicker">New / edit booking</span><h2>Nhập booking</h2></div>
+          <p>Điền từ trên xuống. Bill được tải ngay trong đơn; không cần chuyển sang một khung riêng.</p>
+        </header>
+        
+        <div class="quick-paste-section" style="margin-bottom: 24px;">
+          <label style="display: block; font-weight: 500; margin-bottom: 4px;">Nhập nhanh từ tin nhắn khách hàng (Quick Paste):
+            <div style="display: flex; gap: 8px; margin-top: 4px;">
+              <textarea id="quickPasteInput" rows="3" placeholder="Dán tin nhắn Zalo/Messenger vào đây..." style="flex: 1; resize: vertical; min-height: 48px; padding: 10px; border-radius: 6px; border: 1px solid var(--border, #e5e5e5); font-family: inherit; font-size: 14px;"></textarea>
+              <button class="btn soft" type="button" id="quickPasteBtn" style="white-space: nowrap; height: fit-content; align-self: flex-start;">Điền tự động</button>
+            </div>
+          </label>
+        </div>
+        <input type="hidden" name="editingId">
+        <input type="hidden" name="paid" value="0">
+
+        <fieldset class="booking-section">
+          <legend><span>1</span> Thông tin khách</legend>
+          <div class="compact-form-grid cols-3">
+            <label>Nguồn khách<select name="source" id="bookingSource"></select></label>
+            <label>Tên khách<input name="customerName" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required></label>
+            <label>SĐT<input name="phone" placeholder="Ví dụ: 0909 123 456" inputmode="tel" autocomplete="tel" required></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="booking-section">
+          <legend><span>2</span> Phòng & thời gian</legend>
+          <div class="compact-form-grid cols-3">
+            <label>Chi nhánh<select name="branch" id="bookingBranch"></select></label>
+            <label>Layout<select name="roomId" id="bookingRoom" required></select></label>
+            <label>Phòng thật<select name="roomUnitCode" id="bookingUnit" required></select></label>
+            <label>Gói<select name="packageLabel" id="bookingPackage"><option>3 tiếng</option><option>4 tiếng</option><option>8 tiếng</option><option>Theo ngày</option><option>Qua đêm</option></select></label>
+            <label>Check-in<input name="checkinAt" id="bookingCheckin" type="datetime-local" required></label>
+            <label>Check-out<input name="checkoutAt" id="bookingCheckout" type="datetime-local" required></label>
+            <label>Số khách<input name="guests" type="number" min="1" max="12" value="2"></label>
+            <p class="date-range-hint span-2" id="dateRangeHint">Check-out phải sau check-in.</p>
+          </div>
+          <div class="warning-box" id="conflictWarning"></div>
+        </fieldset>
+
+        <fieldset class="booking-section payment-summary-section">
+          <legend><span>3</span> Thanh toán & xử lý</legend>
+          <div class="compact-form-grid cols-3">
+            <label>Tổng tiền
+              <span class="money-field"><input name="total" id="bookingTotal" class="money-input" type="text" inputmode="numeric" placeholder="300.000" required><em>đ</em></span>
+            </label>
+            <label>Tiền cọc / đã thu
+              <span class="money-field"><input name="deposit" id="bookingDeposit" class="money-input" type="text" inputmode="numeric" placeholder="150.000"><em>đ</em></span>
+            </label>
+            <label>Còn lại cần thanh toán
+              <span class="money-field readonly"><input id="bookingBalance" type="text" value="0" readonly tabindex="-1"><em>đ</em></span>
+              <small class="field-help">Tự tính từ tổng tiền và số đã thu.</small>
+            </label>
+            <label>Phương thức<select name="paymentMethod"><option>Chưa thu</option><option>Chuyển khoản</option><option>Tiền mặt</option><option>OTA</option><option>Hoàn cọc</option></select></label>
+            <label>Trạng thái<select name="status" id="bookingStatus"></select><small class="field-help" id="statusGuardHint">Đã cọc cần bill cọc; Đã thanh toán cần bill thanh toán.</small></label>
+            <label>CSKH phụ trách<input name="assignedTo" placeholder="Tên nhân sự"></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="booking-section payment-proof-section" id="paymentProofSection">
+          <legend><span>4</span> Bill chuyển khoản</legend>
+          <div class="proof-flow-intro">
+            <strong>Luồng chuẩn:</strong>
+            <span>Khách chuyển cọc → tải <b>Bill cọc</b> → trạng thái tự thành <b>Đã cọc</b>. Khi khách trả phần còn lại → tải <b>Bill thanh toán</b> → trạng thái tự thành <b>Đã thanh toán</b>.</span>
+          </div>
+
+          <div class="payment-grid payment-grid-inline">
+            <section class="payment-card proof-card" id="depositProofCard">
+              <div class="proof-card-header">
+                <div><span class="proof-step">A</span><h3>Bill cọc</h3></div>
+                <span class="proof-status" id="depositProofStatus">Chưa có bill</span>
+              </div>
+              <p class="proof-card-note">Nhập tiền cọc ở bước 3. Số tiền bên dưới tự đồng bộ, CSKH chỉ cần chọn ngày giờ và tải ảnh/PDF bill.</p>
+              <div class="proof-amount"><span>Số tiền ghi nhận</span><strong id="depositProofAmount">0 đ</strong></div>
+              <label>Ngày giờ thu
+                <span class="datetime-now-field"><input name="depositPaidAt" id="depositPaidAt" type="datetime-local"><button class="now-button" type="button" data-now-target="depositPaidAt">Bây giờ</button></span>
+              </label>
+              <label>File bill cọc
+                <span class="file-picker">
+                  <input name="depositBill" id="depositBill" type="file" accept="image/*,.pdf">
+                  <span class="file-picker-button">Chọn bill cọc</span>
+                  <span class="file-picker-name">Chưa chọn file</span>
+                </span>
+              </label>
+              <button class="proof-view-button" type="button" id="viewDepositProof" hidden>Xem bill cọc hiện có</button>
+            </section>
+
+            <section class="payment-card proof-card" id="fullProofCard">
+              <div class="proof-card-header">
+                <div><span class="proof-step">B</span><h3>Bill thanh toán còn lại</h3></div>
+                <span class="proof-status" id="fullProofStatus">Chưa có bill</span>
+              </div>
+              <p class="proof-card-note">Chỉ dùng khi khách đã chuyển phần tiền còn lại. Không có bill này thì hệ thống không cho đẩy từ <b>Đã cọc</b> lên <b>Đã thanh toán</b>.</p>
+              <div class="proof-amount"><span>Số tiền còn lại</span><strong id="fullProofAmount">0 đ</strong></div>
+              <label>Ngày giờ thu
+                <span class="datetime-now-field"><input name="fullPaidAt" id="fullPaidAt" type="datetime-local"><button class="now-button" type="button" data-now-target="fullPaidAt">Bây giờ</button></span>
+              </label>
+              <label>File bill thanh toán
+                <span class="file-picker">
+                  <input name="fullPaymentBill" id="fullPaymentBill" type="file" accept="image/*,.pdf">
+                  <span class="file-picker-button">Chọn bill thanh toán</span>
+                  <span class="file-picker-name">Chưa chọn file</span>
+                </span>
+              </label>
+              <button class="proof-view-button" type="button" id="viewFullProof" hidden>Xem bill thanh toán hiện có</button>
+            </section>
+          </div>
+        </fieldset>
+
+        <details class="booking-more">
+          <summary>Thông tin bổ sung <small>Email, mã OTA và ghi chú</small></summary>
+          <div class="compact-form-grid cols-2">
+            <label>Email<input name="email" type="email" placeholder="Nếu có" autocomplete="email"></label>
+            <label>Mã ngoài/OTA<input name="externalRef" placeholder="Mã booking nếu có"></label>
+            <label class="span-2">Ghi chú CSKH<textarea name="note" placeholder="Setup, giờ khách muốn nhận, yêu cầu đặc biệt..."></textarea></label>
+          </div>
+        </details>
+
+        <footer class="booking-form-actions">
+          <button class="btn primary" type="submit" id="saveBookingButton">Lưu booking & bill</button>
+          <button class="btn soft" type="button" id="clearBookingForm">Nhập booking mới</button>
+          <span class="form-save-note">Bill được lưu riêng tư trên Supabase và xem lại từ danh sách bên dưới.</span>
+        </footer>
+      </form>
+    </section>
+
+    <section class="ops-panel booking-queue-panel">
+      <div class="ops-actions" style="justify-content:space-between">
+        <div><span class="panel-kicker">Booking queue</span><h2>Danh sách CSKH</h2></div>
+        <div class="ops-toolbar">
+          <label>Tìm<input id="cskhSearch" type="search" placeholder="Tên, SĐT, mã phòng"></label>
+          <label>Trạng thái<select id="cskhStatusFilter"><option value="all">Tất cả</option></select></label>
+          <label>Nguồn<select id="cskhSourceFilter"><option value="all">Tất cả</option></select></label>
+        </div>
+      </div>
+      <div class="booking-list" id="bookingList"></div>
+    </section>
+
+    <section class="ops-panel calendar-panel">
+      <div class="ops-actions" style="justify-content:space-between">
+        <div><span class="panel-kicker">Weekly calendar</span><h2>Lịch phòng trống/bận theo tuần</h2></div>
+        <div class="ops-toolbar">
+          <label>Tuần bắt đầu<input id="weekStart" type="date"></label>
+          <label>Chi nhánh<select id="calendarBranch"><option value="all">Tất cả chi nhánh</option></select></label>
+          <button class="btn soft small" type="button" id="calendarPrev">Tuần trước</button>
+          <button class="btn soft small" type="button" id="calendarNext">Tuần sau</button>
+        </div>
+      </div>
+      <div class="booking-calendar" id="bookingCalendar"></div>
+    </section>
+
+    <section class="sync-strip" aria-label="Trạng thái đồng bộ CSKH">
+      <div><span class="panel-kicker">Đăng nhập</span><p class="sync-note" id="cskhAuthState">Bắt buộc đăng nhập mới thao tác được.</p></div>
+      <div><span class="panel-kicker">Supabase</span><p class="sync-note" id="cskhSupabaseSyncState">Đang chờ tải dữ liệu live.</p></div>
+      <div><span class="panel-kicker">Google Sheet</span><p class="sync-note" id="cskhSheetSyncState">Tự backup khi lưu booking nếu đã cấu hình webhook.</p></div>
+    </section>
+  </main>
+
+  <script src="js/supabase-config.js?v=v15.3"></script>
+  <script src="js/auth-guard.js?v=v15.3"></script>
+  <script src="js/rooms.js?v=v15.3"></script>
+  <script src="js/ops-data.js?v=v15.3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/cskh.js?v=v15.3"></script>
+</body>
+</html>

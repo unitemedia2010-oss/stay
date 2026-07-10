@@ -1,0 +1,1 @@
+id,createdAt,updatedAt,checkinAt,checkoutAt,branch,roomId,roomName,roomUnitCode,roomUnitName,customerName,phone,email,source,status,packageLabel,guests,total,deposit,paid,balance,paymentMethod,assignedTo,note,externalRef,depositBillUrl,fullPaymentBillUrl,depositBillPath,fullPaymentBillPath,sheetSyncedAt
